@@ -1,29 +1,145 @@
 name: Build Playtelos
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['*.zip', '*.md']
+  workflow_run:
+    workflows: [Unzip]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  windows:
-    runs-on: windows-latest
+  gate:
+    name: Security gate
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - shell: bash
-        run: if [ -f Playtelos-v1.zip ]; then unzip -o Playtelos-v1.zip; fi
-      - uses: dtolnay/rust-toolchain@stable
-      - run: cargo build --release
-      - uses: actions/upload-artifact@v4
+      - name: Require the Android signing key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KS" ] && [ -n "$PW" ] || { echo "::error::Signing secrets are missing. Build blocked."; exit 1; }
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/k.jks"
+          keytool -list -keystore "$RUNNER_TEMP/k.jks" -storepass:env PW >/dev/null || { echo "::error::Wrong keystore or password."; exit 1; }
+          rm "$RUNNER_TEMP/k.jks"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Block committed secrets
+        run: |
+          if git ls-files | grep -Ei '\.(jks|keystore|p12|pem)$'; then echo "::error::A key file is in the repo."; exit 1; fi
+          if grep -rnwE '[0-9A-F]{32}' src ui Cargo.toml build.rs; then echo "::error::Something like a Steam API key is in the code."; exit 1; fi
+      - name: Lock and audit dependencies
+        run: |
+          rustup default stable
+          [ -f Cargo.lock ] || { cargo generate-lockfile; echo "::warning::No Cargo.lock in the repo. Commit the one from this run."; }
+          cargo install cargo-audit --version 0.22.0 --locked
+          cargo audit
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: lockfile
+          path: Cargo.lock
+
+  windows:
+    needs: gate
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: lockfile
+      - run: |
+          rustup default stable
+          cargo test --release --locked
+          cargo build --release --locked
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: Playtelos-Windows
           path: target/release/playtelos.exe
+          if-no-files-found: error
+
   android:
+    needs: gate
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - run: if [ -f Playtelos-v1.zip ]; then unzip -o Playtelos-v1.zip; fi
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          targets: aarch64-linux-android
-      - run: cargo install cargo-apk
-      - run: cargo apk build --lib
-      - uses: actions/upload-artifact@v4
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: lockfile
+      - name: Build with a throwaway key
+        run: |
+          rustup default stable
+          rustup target add aarch64-linux-android
+          cargo install cargo-apk --version 0.10.0 --locked
+          keytool -genkeypair -keystore "$RUNNER_TEMP/tmp.jks" -storepass temporary -keypass temporary -alias tmp -keyalg RSA -validity 1 -dname CN=tmp
+          export CARGO_APK_RELEASE_KEYSTORE="$RUNNER_TEMP/tmp.jks" CARGO_APK_RELEASE_KEYSTORE_PASSWORD=temporary
+          cargo apk build --release --lib
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: unsigned-android
+          path: target/release/apk/playtelos.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    name: Sign APK
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: unsigned-android
+      - name: Sign with the real key and verify
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          PIN: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/k.jks"' EXIT
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/k.jks"
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$signer" sign --ks "$RUNNER_TEMP/k.jks" --ks-pass env:PW --out Playtelos.apk playtelos.apk
+          got=$("$signer" verify --print-certs Playtelos.apk | grep -m1 'SHA-256' | awk '{print $NF}')
+          echo "Signing certificate SHA-256: $got" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$PIN" ] && [ "${PIN,,}" != "$got" ]; then echo "::error::APK was signed with an unexpected key."; exit 1; fi
+          sha256sum Playtelos.apk > Playtelos.apk.sha256
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: Playtelos-Android
-          path: target/debug/apk/*.apk
+          path: Playtelos.apk*
+
+  release:
+    needs: [windows, sign]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: Playtelos-*
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && sha256sum Playtelos.apk playtelos.exe > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" Playtelos.apk playtelos.exe SHA256SUMS --repo "$GITHUB_REPOSITORY" --generate-notes
