@@ -1,0 +1,29 @@
+name: Build Playtelos
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: if [ -f Playtelos-v1.zip ]; then unzip -o Playtelos-v1.zip; fi
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Playtelos-Windows
+          path: target/release/playtelos.exe
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: if [ -f Playtelos-v1.zip ]; then unzip -o Playtelos-v1.zip; fi
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - run: cargo install cargo-apk
+      - run: cargo apk build --lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Playtelos-Android
+          path: target/debug/apk/*.apk
