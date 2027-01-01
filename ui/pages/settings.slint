@@ -1,0 +1,18 @@
+import { Button, LineEdit, AboutSlint } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+export component SettingsPage inherits VerticalLayout {
+    in-out property <string> steam-id;
+    in-out property <string> api-key;
+    in property <string> status;
+    in property <bool> busy;
+    callback sync();
+    padding: 14px; spacing: 10px; alignment: start;
+    Label { text: "Steam ID (17 digits)"; }
+    LineEdit { text <=> root.steam-id; }
+    Label { text: "Steam Web API key (saved on this device)"; }
+    LineEdit { text <=> root.api-key; input-type: password; }
+    Button { text: "Sync library"; enabled: !root.busy; clicked => { root.sync(); } }
+    Label { text: root.status; color: Theme.brass; }
+    AboutSlint { height: 90px; }
+}

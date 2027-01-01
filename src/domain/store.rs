@@ -1,0 +1,6 @@
+use super::game::G;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+#[derive(Serialize, Deserialize, Clone, Default)]
+pub struct Store { pub id: String, pub key: String, pub games: Vec<G>, pub log: BTreeMap<String, u64> }

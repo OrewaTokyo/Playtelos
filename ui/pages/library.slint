@@ -1,0 +1,22 @@
+import { LineEdit, ListView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+import { Game } from "../models.slint";
+export component LibraryPage inherits VerticalLayout {
+    in property <[Game]> games;
+    callback open(int, string);
+    callback search(string);
+    padding: 10px; spacing: 8px;
+    LineEdit { placeholder-text: "Search your games"; edited(t) => { root.search(t); } }
+    ListView {
+        for g in root.games: Rectangle {
+            height: 72px;
+            Card {
+                height: parent.height - 6px;
+                Label { text: g.name; wrap: no-wrap; overflow: elide; }
+                Label { text: g.hours + "   " + g.recent; color: Theme.muted; }
+            }
+            TouchArea { clicked => { root.open(g.id, g.name); } }
+        }
+    }
+}

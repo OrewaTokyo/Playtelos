@@ -1,0 +1,7 @@
+import { Theme } from "../theme.slint";
+export component Label inherits Text { color: Theme.text; wrap: word-wrap; }
+export component Card inherits Rectangle {
+    background: Theme.case;
+    border-radius: 6px;
+    VerticalLayout { padding: 12px; spacing: 4px; @children }
+}

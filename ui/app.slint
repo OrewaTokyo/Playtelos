@@ -1,0 +1,58 @@
+import { TabWidget } from "std-widgets.slint";
+import { LibraryPage } from "pages/library.slint";
+import { AchievementsPage } from "pages/achievements.slint";
+import { MuseumPage } from "pages/museum.slint";
+import { TrackingPage } from "pages/tracking.slint";
+import { SettingsPage } from "pages/settings.slint";
+import { Theme } from "theme.slint";
+import { Game, Ach, Exhibit, Day } from "models.slint";
+export { Game, Ach, Exhibit, Day }
+
+export component App inherits Window {
+    title: "Playtelos";
+    preferred-width: 420px;
+    preferred-height: 760px;
+    background: Theme.ink;
+    in property <[Game]> games;
+    in property <[Ach]> achs;
+    in property <[Exhibit]> exhibits;
+    in property <[Day]> days;
+    in property <string> status;
+    in property <string> summary;
+    in property <string> progress;
+    in property <bool> busy;
+    in-out property <string> selected;
+    in-out property <int> selected-id;
+    in-out property <string> steam-id;
+    in-out property <string> api-key;
+    callback sync(string, string);
+    callback open(int, string);
+    callback search(string);
+
+    TabWidget {
+        Tab {
+            title: "Library";
+            Rectangle {
+                if root.selected == "": LibraryPage {
+                    games: root.games;
+                    open(id, name) => { root.open(id, name); }
+                    search(t) => { root.search(t); }
+                }
+                if root.selected != "": AchievementsPage {
+                    achs: root.achs; name: root.selected; progress: root.progress;
+                    back => { root.selected = ""; root.selected-id = 0; root.search(""); }
+                }
+            }
+        }
+        Tab { title: "Museum"; MuseumPage { exhibits: root.exhibits; } }
+        Tab { title: "Tracking"; TrackingPage { days: root.days; summary: root.summary; } }
+        Tab {
+            title: "Settings";
+            SettingsPage {
+                steam-id <=> root.steam-id; api-key <=> root.api-key;
+                status: root.status; busy: root.busy;
+                sync => { root.sync(root.steam-id, root.api-key); }
+            }
+        }
+    }
+}

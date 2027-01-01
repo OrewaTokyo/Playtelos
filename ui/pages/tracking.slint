@@ -1,0 +1,18 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+import { Day } from "../models.slint";
+export component TrackingPage inherits VerticalLayout {
+    in property <[Day]> days;
+    in property <string> summary;
+    padding: 10px; spacing: 8px;
+    Label { text: root.summary; }
+    Label { text: "Playtime found at each sync, by sync date"; color: Theme.muted; }
+    ListView {
+        for d in root.days: Rectangle {
+            height: 46px;
+            Label { x: 0; y: 0; text: d.label + "   " + d.text; }
+            Rectangle { x: 0; y: 26px; height: 8px; width: parent.width * d.share; background: Theme.brass; }
+        }
+    }
+}

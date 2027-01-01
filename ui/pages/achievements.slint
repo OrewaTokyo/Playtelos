@@ -1,0 +1,26 @@
+import { Button, ListView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+import { Ach } from "../models.slint";
+export component AchievementsPage inherits VerticalLayout {
+    in property <[Ach]> achs;
+    in property <string> name;
+    in property <string> progress;
+    callback back();
+    padding: 10px; spacing: 8px;
+    Button { text: "Back to library"; clicked => { root.back(); } }
+    Label { text: root.name; font-size: 20px; }
+    Label { text: root.progress; color: Theme.brass; }
+    ListView {
+        for a in root.achs: VerticalLayout {
+            padding-bottom: 6px;
+            Card {
+                border-width: a.done ? 1px : 0px;
+                border-color: Theme.brass;
+                Label { text: a.name; color: a.done ? Theme.brass : Theme.text; }
+                Label { text: a.info; color: Theme.muted; }
+                Label { text: (a.done ? "Unlocked, " : "Locked, ") + a.rarity; font-size: 12px; color: Theme.muted; }
+            }
+        }
+    }
+}

@@ -1,0 +1,23 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+import { Exhibit } from "../models.slint";
+export component MuseumPage inherits VerticalLayout {
+    in property <[Exhibit]> exhibits;
+    padding: 10px;
+    if root.exhibits.length == 0: Label { text: "Sync your library to open the museum."; }
+    ListView {
+        for e in root.exhibits: VerticalLayout {
+            padding-bottom: 18px;
+            Rectangle {
+                border-width: 3px; border-color: Theme.brass; background: Theme.case;
+                VerticalLayout {
+                    padding: 12px; spacing: 8px;
+                    Image { source: e.art; height: 150px; image-fit: contain; }
+                    Label { text: e.name; font-size: 18px; horizontal-alignment: center; }
+                    Label { text: e.hours + " played"; color: Theme.brass; horizontal-alignment: center; }
+                }
+            }
+        }
+    }
+}
