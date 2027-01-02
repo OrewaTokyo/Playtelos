@@ -37,7 +37,7 @@ pub fn wire(ui: &App, store: Shared, storage: Storage) {
                         ui.global::<AppState>().set_saved_id(st.id.as_str().into());
                         ui.global::<AppState>().set_connected(true);
                         show(&ui, &st, "");
-                        museum::load(w2, st.games);
+                        museum::load(w2, st.games, st.id, st.key);
                     }
                     Err(e) => ui.global::<AppState>().set_status(e.into()),
                 }

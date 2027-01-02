@@ -1,25 +1,63 @@
-import { Button, ListView } from "std-widgets.slint";
+import { ListView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
-import { Label, Card } from "../components/card.slint";
+import { AppState } from "../state.slint";
+import { Label, Card, Glyph, Orbit } from "../components/card.slint";
 import { Ach } from "../models.slint";
 export component AchievementsPage inherits VerticalLayout {
     in property <[Ach]> achs;
     in property <string> name;
     in property <string> progress;
+    property <int> filter;
     callback back();
-    padding: 10px; spacing: 8px;
-    Button { text: "Back to library"; clicked => { root.back(); } }
-    Label { text: root.name; font-size: 20px; }
-    Label { text: root.progress; color: Theme.brass; }
+    padding: 12px; spacing: 10px;
+    Rectangle {
+        height: 112px; border-radius: 22px; background: Theme.glow; border-width: 1px; border-color: Theme.line;
+        HorizontalLayout {
+            padding: 12px; spacing: 12px;
+            VerticalLayout { alignment: center; Rectangle { width: 40px; height: 40px; border-radius: 20px; background: Theme.case; Glyph { commands: "M15 5 L8 12 L15 19"; } TouchArea { clicked => { root.back(); } } } }
+            VerticalLayout {
+                alignment: center; spacing: 4px; horizontal-stretch: 1;
+                Label { text: root.name; font-size: 18px; font-weight: 800; }
+                Label { text: root.progress; color: Theme.brass; font-size: 12px; }
+            }
+            VerticalLayout { alignment: center; Orbit { value: AppState.ach-ratio; } }
+        }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        for t[i] in ["All", "Unlocked", "Locked"]: Rectangle {
+            height: 36px; border-radius: 18px; background: root.filter == i ? Theme.brass : Theme.case;
+            Label { text: t; color: root.filter == i ? Theme.ink : Theme.muted; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            TouchArea { clicked => { root.filter = i; } }
+        }
+    }
     ListView {
         for a in root.achs: VerticalLayout {
-            padding-bottom: 6px;
-            Card {
-                border-width: a.done ? 1px : 0px;
-                border-color: Theme.brass;
-                Label { text: a.name; color: a.done ? Theme.brass : Theme.text; }
-                Label { text: a.info; color: Theme.muted; }
-                Label { text: (a.done ? "Unlocked, " : "Locked, ") + a.rarity; font-size: 12px; color: Theme.muted; }
+            property <color> tint: a.tier == 2 ? Theme.gold : a.tier == 1 ? Theme.brass : Theme.muted;
+            if root.filter == 0 || (root.filter == 1) == a.done: VerticalLayout {
+                padding-bottom: 8px;
+                Rectangle {
+                    border-radius: 18px; background: Theme.case; border-width: 1px; border-color: a.done ? tint.with-alpha(60%) : Theme.line;
+                    HorizontalLayout {
+                        padding: 12px; spacing: 12px;
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 68px; height: 68px; border-radius: 34px; border-width: 3px; border-color: a.done ? tint : Theme.line;
+                                Rectangle {
+                                    x: 6px; y: 6px; width: 56px; height: 56px; border-radius: 28px; clip: true; background: Theme.line;
+                                    Image { width: 100%; height: 100%; source: a.icon; opacity: a.done ? 1 : 0.4; }
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center; spacing: 4px; horizontal-stretch: 1;
+                            Label { text: a.name; font-weight: 700; }
+                            Label { text: a.info; color: Theme.muted; font-size: 12px; }
+                            Label { text: (a.tier == 2 ? "LEGENDARY" : a.tier == 1 ? "RARE" : "COMMON") + " · " + a.rarity + (a.done ? "" : " · LOCKED"); color: tint; font-size: 10px; font-weight: 700; }
+                        }
+                    }
+                }
             }
         }
     }

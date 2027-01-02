@@ -1,2 +1,2 @@
-/// (unlocked, global rarity %, name, description)
-pub type Achievement = (bool, f64, String, String);
+/// (unlocked, global rarity %, name, description, badge url)
+pub type Achievement = (bool, f64, String, String, String);

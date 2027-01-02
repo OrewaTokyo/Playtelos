@@ -20,7 +20,7 @@ pub fn run(dir: PathBuf) {
     state.set_block_shots(store.block_screenshots);
     platform::set_secure(store.key.is_empty() || store.block_screenshots);
     view::show(&ui, &store, "");
-    museum::load(ui.as_weak(), store.games.clone());
+    museum::load(ui.as_weak(), store.games.clone(), store.id.clone(), store.key.clone());
     let store: Shared = Arc::new(Mutex::new(store));
     sync::wire(&ui, store.clone(), storage.clone());
     settings::wire(&ui, store.clone(), storage);

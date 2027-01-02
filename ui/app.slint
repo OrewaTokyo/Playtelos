@@ -57,7 +57,7 @@ export component App inherits Window {
                 achs: root.achs; name: root.selected; progress: root.progress;
                 back => { root.selected = ""; root.selected-id = 0; root.search(""); }
             }
-            if root.tab == 1: MuseumPage { exhibits: root.exhibits; }
+            if root.tab == 1: MuseumPage { exhibits: root.exhibits; open(id, name) => { root.tab = 0; root.open(id, name); } }
             if root.tab == 2: TrackingPage { days: root.days; }
             if root.tab == 3: SettingsPage { }
         }
