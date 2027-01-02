@@ -1,3 +1,4 @@
+mod insight;
 mod library;
 mod museum;
 mod settings;

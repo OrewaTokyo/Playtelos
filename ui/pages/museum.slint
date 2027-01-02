@@ -6,6 +6,7 @@ import { Exhibit } from "../models.slint";
 export component MuseumPage inherits VerticalLayout {
     in property <[Exhibit]> exhibits;
     callback open(int, string);
+    callback share(Exhibit);
     padding: 12px; spacing: 8px;
     Label { text: "HALL OF LEGENDS"; color: Theme.gold; font-size: 12px; font-weight: 700; letter-spacing: 3px; horizontal-alignment: center; }
     if root.exhibits.length == 0: Label { text: "Play a game, then sync to open the first exhibit."; horizontal-alignment: center; }
@@ -15,6 +16,7 @@ export component MuseumPage inherits VerticalLayout {
             padding-bottom: 16px;
             Rectangle {
                 border-radius: 22px; border-width: 2px; border-color: medal; background: Theme.glow;
+                TouchArea { clicked => { root.open(e.id, e.name); } }
                 VerticalLayout {
                     padding: 12px; spacing: 10px;
                     Rectangle {
@@ -24,6 +26,11 @@ export component MuseumPage inherits VerticalLayout {
                             x: 8px; y: 8px; width: 64px; height: 26px; border-radius: 13px; background: Theme.ink.with-alpha(85%);
                             Label { text: "No. " + (i + 1); color: i < 3 ? medal : Theme.text; font-size: 12px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                         }
+                    }
+                    Rectangle {
+                        height: 34px; border-radius: 17px; border-width: 1px; border-color: Theme.gold;
+                        Label { text: "Share card"; color: Theme.gold; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.share(e); } }
                     }
                     Label { text: e.name; font-size: 17px; font-weight: 800; }
                     Label { text: e.hours + " in orbit" + (e.count == "" ? "" : "   ·   " + e.count); color: Theme.brass; font-size: 12px; }
@@ -35,7 +42,6 @@ export component MuseumPage inherits VerticalLayout {
                         }
                     }
                 }
-                TouchArea { clicked => { root.open(e.id, e.name); } }
             }
         }
     }

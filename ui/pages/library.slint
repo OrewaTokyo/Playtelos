@@ -21,6 +21,15 @@ export component LibraryPage inherits VerticalLayout {
             }
         }
     }
+    if AppState.next-title != "": Rectangle {
+        height: 66px; border-radius: 18px; border-width: 1px; border-color: Theme.gold; background: Theme.gold.with-alpha(10%);
+        VerticalLayout {
+            padding: 10px; spacing: 3px;
+            Label { text: "NEXT STAR · " + AppState.next-title; color: Theme.gold; font-weight: 700; wrap: no-wrap; overflow: elide; }
+            Label { text: AppState.next-detail; color: Theme.muted; font-size: 12px; wrap: no-wrap; overflow: elide; }
+        }
+        TouchArea { clicked => { root.open(AppState.next-app, AppState.next-game); } }
+    }
     LineEdit { placeholder-text: "Search your games"; edited(t) => { root.search(t); } }
     ListView {
         for g in root.games: Rectangle {

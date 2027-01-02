@@ -4,11 +4,14 @@ use slint::{ComponentHandle, ModelRc, VecModel};
 use std::thread;
 
 // (group, title, detail, section, extra search words)
-const ITEMS: [(&str, &str, &str, &str, &str); 4] = [
+const ITEMS: [(&str, &str, &str, &str, &str); 7] = [
     ("ACCOUNT", "Account", "Sync, Steam sign-in, log out", "account", "api key steam id credentials"),
     ("SECURITY", "Privacy", "Screenshot protection", "privacy", "capture record secure"),
     ("ABOUT", "Updates", "Version and new releases", "updates", "check download"),
     ("ABOUT", "Credits", "Who and what made Playtelos", "credits", "slint rust license"),
+    ("LEGAL", "Privacy policy", "What stays on your device", "privacy-doc", "data"),
+    ("LEGAL", "Terms of use", "Rules for using Playtelos", "terms-doc", "legal"),
+    ("LEGAL", "Security", "Protections and known limits", "security-doc", "vulnerability report"),
 ];
 
 fn entries(query: &str) -> ModelRc<Entry> {
@@ -29,6 +32,16 @@ pub fn wire(ui: &App, store: Shared, storage: Storage) {
     let state = ui.global::<AppState>();
     state.set_version(env!("CARGO_PKG_VERSION").into());
     state.set_entries(entries(""));
+    let w = ui.as_weak();
+    state.on_open_doc(move |id| {
+        let text = match id.as_str() {
+            "privacy-doc" => include_str!("../../PRIVACY.md"),
+            "terms-doc" => include_str!("../../TERMS.md"),
+            "security-doc" => include_str!("../../SECURITY.md"),
+            _ => "",
+        };
+        w.unwrap().global::<AppState>().set_doc(text.replace("## ", "").replace("# ", "").into());
+    });
     state.on_secure_changed(platform::set_secure);
 
     let w = ui.as_weak();
@@ -56,6 +69,7 @@ pub fn wire(ui: &App, store: Shared, storage: Storage) {
         state.set_status("".into());
         state.set_block_shots(false);
         state.set_connected(false);
+        state.set_next_title("".into());
     });
 
     let w = ui.as_weak();

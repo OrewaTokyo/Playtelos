@@ -1,0 +1,25 @@
+import { Theme } from "../theme.slint";
+import { AppState } from "../state.slint";
+import { Label } from "card.slint";
+import { Exhibit } from "../models.slint";
+export component ShareCard inherits Rectangle {
+    in property <Exhibit> card;
+    callback close();
+    background: Theme.ink;
+    TouchArea { clicked => { root.close(); } }
+    VerticalLayout {
+        alignment: center; padding: 20px; spacing: 14px;
+        Image { source: @image-url("../../assets/logo.png"); height: 110px; image-fit: contain; }
+        Rectangle {
+            border-radius: 24px; border-width: 2px; border-color: Theme.gold; background: Theme.glow;
+            VerticalLayout {
+                padding: 16px; spacing: 12px;
+                Image { source: root.card.art; height: 170px; image-fit: contain; }
+                Label { text: root.card.name; font-size: 22px; font-weight: 800; horizontal-alignment: center; }
+                Label { text: root.card.hours + " in orbit   " + root.card.count; color: Theme.brass; horizontal-alignment: center; }
+                HorizontalLayout { alignment: center; spacing: 8px; for b in root.card.badges: Image { width: 46px; height: 46px; source: b; } }
+            }
+        }
+        Label { text: "Screenshot to share · tap to close"; color: Theme.muted; font-size: 11px; horizontal-alignment: center; }
+    }
+}

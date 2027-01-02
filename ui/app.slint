@@ -7,6 +7,7 @@ import { SettingsPage } from "pages/settings.slint";
 import { Theme } from "theme.slint";
 import { Game, Ach, Exhibit, Day } from "models.slint";
 import { AppState, Entry } from "state.slint";
+import { ShareCard } from "components/share.slint";
 import { OnboardingPage } from "pages/onboarding.slint";
 export { Game, Ach, Exhibit, Day, Entry, AppState }
 
@@ -27,6 +28,8 @@ export component App inherits Window {
     callback open(int, string);
     callback search(string);
     property <int> tab: 0;
+    property <Exhibit> card;
+    property <bool> sharing;
     property <[string]> tabs: ["Library", "Museum", "Tracking", "Settings"];
 
     property <bool> secure: AppState.block-shots || !AppState.connected || (root.tab == 3 && AppState.section == "credentials");
@@ -57,7 +60,7 @@ export component App inherits Window {
                 achs: root.achs; name: root.selected; progress: root.progress;
                 back => { root.selected = ""; root.selected-id = 0; root.search(""); }
             }
-            if root.tab == 1: MuseumPage { exhibits: root.exhibits; open(id, name) => { root.tab = 0; root.open(id, name); } }
+            if root.tab == 1: MuseumPage { exhibits: root.exhibits; open(id, name) => { root.tab = 0; root.open(id, name); } share(e) => { root.card = e; root.sharing = true; } }
             if root.tab == 2: TrackingPage { days: root.days; }
             if root.tab == 3: SettingsPage { }
         }
@@ -87,4 +90,5 @@ export component App inherits Window {
             }
         }
     }
+    if root.sharing: ShareCard { card: root.card; close => { root.sharing = false; } }
 }

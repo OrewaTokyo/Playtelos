@@ -2,6 +2,7 @@ import { ListView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { AppState } from "../state.slint";
 import { Label, Card, Glyph, Orbit } from "../components/card.slint";
+import { Sky } from "../components/sky.slint";
 import { Ach } from "../models.slint";
 export component AchievementsPage inherits VerticalLayout {
     in property <[Ach]> achs;
@@ -11,7 +12,7 @@ export component AchievementsPage inherits VerticalLayout {
     callback back();
     padding: 12px; spacing: 10px;
     Rectangle {
-        height: 112px; border-radius: 22px; background: Theme.glow; border-width: 1px; border-color: Theme.line;
+        height: 112px; border-radius: 22px; background: AppState.accent.with-alpha(18%); border-width: 1px; border-color: AppState.accent;
         HorizontalLayout {
             padding: 12px; spacing: 12px;
             VerticalLayout { alignment: center; Rectangle { width: 40px; height: 40px; border-radius: 20px; background: Theme.case; Glyph { commands: "M15 5 L8 12 L15 19"; } TouchArea { clicked => { root.back(); } } } }
@@ -25,13 +26,14 @@ export component AchievementsPage inherits VerticalLayout {
     }
     HorizontalLayout {
         spacing: 8px;
-        for t[i] in ["All", "Unlocked", "Locked"]: Rectangle {
-            height: 36px; border-radius: 18px; background: root.filter == i ? Theme.brass : Theme.case;
+        for t[i] in ["All", "Unlocked", "Locked", "Sky"]: Rectangle {
+            height: 36px; border-radius: 18px; background: root.filter == i ? AppState.accent : Theme.case;
             Label { text: t; color: root.filter == i ? Theme.ink : Theme.muted; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
             TouchArea { clicked => { root.filter = i; } }
         }
     }
-    ListView {
+    if root.filter == 3: Sky { achs: root.achs; }
+    if root.filter < 3: ListView {
         for a in root.achs: VerticalLayout {
             property <color> tint: a.tier == 2 ? Theme.gold : a.tier == 1 ? Theme.brass : Theme.muted;
             if root.filter == 0 || (root.filter == 1) == a.done: VerticalLayout {

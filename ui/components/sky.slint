@@ -1,0 +1,26 @@
+import { Theme } from "../theme.slint";
+import { AppState } from "../state.slint";
+import { Label } from "card.slint";
+import { Ach } from "../models.slint";
+export component Sky inherits VerticalLayout {
+    in property <[Ach]> achs;
+    property <int> pick: -1;
+    spacing: 8px;
+    Rectangle {
+        vertical-stretch: 1;
+        area := Rectangle {
+            width: min(parent.width, parent.height); height: self.width;
+            Path { width: 100%; height: 100%; viewbox-width: 100; viewbox-height: 100; commands: AppState.lines; stroke: AppState.accent.with-alpha(45%); stroke-width: 1px; fill: transparent; }
+            for a[i] in root.achs: TouchArea {
+                x: a.sx * area.width - 12px; y: a.sy * area.height - 12px; width: 24px; height: 24px;
+                clicked => { root.pick = i; }
+                Rectangle {
+                    width: a.done ? (a.tier == 2 ? 15px : 11px) : 6px; height: self.width; border-radius: self.width / 2;
+                    background: a.done ? (a.tier == 2 ? Theme.gold : AppState.accent) : Theme.muted.with-alpha(40%);
+                    border-width: root.pick == i ? 2px : 0px; border-color: Theme.text;
+                }
+            }
+        }
+    }
+    Label { text: root.pick >= 0 && root.pick < root.achs.length ? root.achs[root.pick].name + " · " + root.achs[root.pick].rarity + (root.achs[root.pick].done ? "" : " · locked") : "Tap a star to name it"; horizontal-alignment: center; }
+}

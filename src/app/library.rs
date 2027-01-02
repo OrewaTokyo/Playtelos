@@ -1,4 +1,4 @@
-use super::{view::show, Shared};
+use super::{insight, view::COVERS, view::show, Shared};
 use crate::{steam::{client::SteamClient, covers::pictures}, Ach, App, AppState};
 use slint::{ComponentHandle, Image, Model, ModelRc, VecModel};
 use std::thread;
@@ -12,6 +12,9 @@ pub fn wire(ui: &App, store: Shared) {
         let ui = w.unwrap();
         ui.set_selected_id(app);
         ui.global::<AppState>().set_ach_ratio(0.0);
+        let art = COVERS.with(|c| c.borrow().get(&(app as u64)).cloned()).unwrap_or_default();
+        ui.global::<AppState>().set_accent(insight::accent(&art));
+        ui.global::<AppState>().set_lines("".into());
         ui.set_selected(name);
         ui.set_progress("Loading achievements...".into());
         ui.set_achs(ModelRc::default());
@@ -26,7 +29,10 @@ pub fn wire(ui: &App, store: Shared) {
                     Ok((list, done)) => {
                         ui.set_progress(format!("{done} of {} unlocked", list.len()).into());
                         ui.global::<AppState>().set_ach_ratio(done as f32 / list.len().max(1) as f32);
-                        let v: Vec<Ach> = list.into_iter().map(|(ok, p, n, d, _)| Ach {
+                        let (pos, lines) = insight::sky(list.len(), done);
+                        ui.global::<AppState>().set_lines(lines.into());
+                        let v: Vec<Ach> = list.into_iter().zip(pos).map(|((ok, p, n, d, _), (sx, sy))| Ach {
+                            sx, sy,
                             done: ok, name: n.into(), info: d.into(), rarity: format!("{p:.1}%").into(),
                             tier: if p < 5.0 { 2 } else if p < 20.0 { 1 } else { 0 }, icon: Image::default(),
                         }).collect();

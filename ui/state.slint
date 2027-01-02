@@ -14,6 +14,14 @@ export global AppState {
     in-out property <int> unplayed;
     in-out property <float> played;
     in-out property <float> ach-ratio;
+    in-out property <color> accent: #16cfff;
+    in-out property <string> lines;
+    in-out property <string> doc;
+    in-out property <string> next-title;
+    in-out property <string> next-detail;
+    in-out property <string> next-game;
+    in-out property <int> next-app;
+    callback open-doc(string);
     callback sync(string, string);
     callback logout();
     callback block-changed(bool);
