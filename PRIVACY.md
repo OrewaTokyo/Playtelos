@@ -11,6 +11,9 @@ Your Steam ID, Web API key, game list, playtime log and settings are saved in th
 
 Those services receive your IP address, as with any internet request.
 
+## Images and backups
+Sharing a card saves it to Pictures/Playtelos. A backup holds your Steam ID and playtime history, never your API key.
+
 ## What we don't do
 No ads, no analytics, no Playtelos server and no selling of data.
 

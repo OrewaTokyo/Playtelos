@@ -20,6 +20,11 @@ export component ShareCard inherits Rectangle {
                 HorizontalLayout { alignment: center; spacing: 8px; for b in root.card.badges: Image { width: 46px; height: 46px; source: b; } }
             }
         }
-        Label { text: "Screenshot to share · tap to close"; color: Theme.muted; font-size: 11px; horizontal-alignment: center; }
+        if !AppState.capturing: Rectangle {
+            height: 48px; border-radius: 24px; background: Theme.brass;
+            Label { text: "Share image"; color: Theme.ink; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            TouchArea { clicked => { AppState.share-image(); } }
+        }
+        Label { text: AppState.capturing ? "Made with Playtelos" : AppState.share-note != "" ? AppState.share-note : "Tap outside the button to close"; color: Theme.muted; font-size: 11px; horizontal-alignment: center; }
     }
 }

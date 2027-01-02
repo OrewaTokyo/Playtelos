@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 - 2027-01-02
+### Added
+- Weekly and monthly recap, backup copy and paste, direct image sharing for museum cards
+
 ## 0.7.0 - 2027-01-02
 ### Added
 - Social tab with friends, wishlist prices and news for your games

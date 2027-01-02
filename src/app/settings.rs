@@ -4,8 +4,9 @@ use slint::{ComponentHandle, ModelRc, VecModel};
 use std::thread;
 
 // (group, title, detail, section, extra search words)
-const ITEMS: [(&str, &str, &str, &str, &str); 7] = [
+const ITEMS: [(&str, &str, &str, &str, &str); 8] = [
     ("ACCOUNT", "Account", "Sync, Steam sign-in, log out", "account", "api key steam id credentials"),
+    ("ACCOUNT", "Backup and sync", "Move playtime history between devices", "backup", "export import copy paste"),
     ("SECURITY", "Privacy", "Screenshot protection", "privacy", "capture record secure"),
     ("ABOUT", "Updates", "Version and new releases", "updates", "check download"),
     ("ABOUT", "Credits", "Who and what made Playtelos", "credits", "slint rust license"),

@@ -18,6 +18,7 @@ export component TrackingPage inherits VerticalLayout {
         Tile { value: AppState.game-count; name: "Games"; }
         Tile { value: AppState.unplayed; name: "Unplayed"; }
     }
+    Card { Label { text: "RECAP"; color: Theme.gold; font-size: 12px; font-weight: 700; } Label { text: AppState.recap; font-size: 13px; } }
     Label { text: "FLIGHT LOG"; color: Theme.brass; font-size: 12px; font-weight: 700; }
     ListView {
         for d in root.days: Rectangle {

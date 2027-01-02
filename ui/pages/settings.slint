@@ -6,6 +6,7 @@ import { AccountSection } from "../settings/account.slint";
 import { PrivacySection } from "../settings/privacy.slint";
 import { UpdateSection, CreditsSection } from "../settings/about.slint";
 import { ScrollView } from "std-widgets.slint";
+import { BackupSection } from "../settings/backup.slint";
 import { KeyForm } from "../components/keyform.slint";
 export component SettingsPage inherits VerticalLayout {
     padding: 12px; spacing: 10px;
@@ -27,6 +28,7 @@ export component SettingsPage inherits VerticalLayout {
     if AppState.section == "privacy": PrivacySection { }
     if AppState.section == "updates": UpdateSection { }
     if AppState.section == "credits": CreditsSection { }
+    if AppState.section == "backup": BackupSection { }
     if AppState.section == "privacy-doc" || AppState.section == "terms-doc" || AppState.section == "security-doc": ScrollView {
         VerticalLayout { padding: 8px; alignment: start; Text { text: AppState.doc; color: Theme.text; wrap: word-wrap; } }
     }

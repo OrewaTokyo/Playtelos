@@ -5,6 +5,13 @@ export global AppState {
     in-out property <[Item]> social;
     in-out property <string> social-note;
     callback load-social(int);
+    in-out property <string> recap;
+    in-out property <bool> capturing;
+    in-out property <string> share-note;
+    in-out property <string> backup-note;
+    callback share-image();
+    callback export-backup() -> string;
+    callback import-backup(string);
     in-out property <bool> connected;
     in-out property <bool> busy;
     in-out property <bool> block-shots;

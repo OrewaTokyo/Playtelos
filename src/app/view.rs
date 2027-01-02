@@ -23,6 +23,7 @@ pub fn show(ui: &App, s: &Store, filter: &str) {
     let total: u64 = s.games.iter().map(|g| g.mins).sum();
     let unplayed = s.games.iter().filter(|g| g.mins == 0).count();
     let state = ui.global::<AppState>();
+    state.set_recap(super::recap::text(s).into());
     state.set_total_hours(hours(total).into());
     state.set_game_count(s.games.len() as i32);
     state.set_unplayed(unplayed as i32);

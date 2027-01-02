@@ -13,10 +13,11 @@ Plans may change. Nothing here has a release date.
 - [ ] Phone as a second screen
 
 ## Social and extras
-- [ ] Phone and PC sync
+- [x] Phone and PC sync (copy and paste backup)
 - [x] Friends, wishlist and news
-- [ ] Recaps and home screen widgets
-- [ ] Direct share button for museum cards
+- [x] Recaps
+- [ ] Home screen widgets (needs a different Android build system)
+- [x] Direct share button for museum cards
 - [ ] Screenshot blocking on Windows
 
 ## Later

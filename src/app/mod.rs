@@ -1,4 +1,7 @@
+mod backup;
 mod insight;
+mod recap;
+mod share;
 mod library;
 mod museum;
 mod settings;
@@ -26,6 +29,8 @@ pub fn run(dir: PathBuf) {
     museum::load(ui.as_weak(), store.games.clone(), store.id.clone(), store.key.clone());
     let store: Shared = Arc::new(Mutex::new(store));
     sync::wire(&ui, store.clone(), storage.clone());
+    backup::wire(&ui, store.clone(), storage.clone());
+    share::wire(&ui);
     settings::wire(&ui, store.clone(), storage);
     social::wire(&ui, store.clone());
     library::wire(&ui, store);

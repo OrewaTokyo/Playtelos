@@ -1,0 +1,15 @@
+import { Theme } from "../theme.slint";
+import { AppState } from "../state.slint";
+import { Label, Card, Action } from "../components/card.slint";
+export component BackupSection inherits VerticalLayout {
+    spacing: 12px; alignment: start;
+    // An invisible field is how the clipboard is reached.
+    clip := TextInput { width: 1px; height: 1px; opacity: 0; }
+    Card {
+        Label { text: "Move your history between devices"; font-weight: 700; }
+        Label { text: "Copy here, send the text to yourself, then paste on the other device. Your API key is not included."; color: Theme.muted; font-size: 12px; }
+    }
+    Action { text: "Copy backup"; solid: true; clicked => { clip.text = AppState.export-backup(); clip.select-all(); clip.copy(); AppState.backup-note = "Copied."; } }
+    Action { text: "Paste backup"; clicked => { clip.text = ""; clip.paste(); AppState.import-backup(clip.text); } }
+    Label { text: AppState.backup-note; color: Theme.brass; }
+}
