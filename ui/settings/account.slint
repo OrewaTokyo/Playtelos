@@ -1,0 +1,14 @@
+import { Button } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+import { AppState } from "../state.slint";
+import { Row } from "row.slint";
+export component AccountSection inherits VerticalLayout {
+    property <bool> armed;
+    spacing: 12px; alignment: start;
+    Card { Label { text: "Signed in"; font-weight: 700; } Label { text: AppState.saved-id; color: Theme.muted; } }
+    Button { text: AppState.busy ? "Syncing..." : "Sync now"; primary: true; enabled: !AppState.busy; clicked => { AppState.sync("", ""); } }
+    Label { text: AppState.status; color: Theme.brass; }
+    Row { title: "Steam credentials"; detail: "Change ID or API key. Screenshots blocked."; clicked => { AppState.status = ""; AppState.section = "credentials"; } }
+    Button { text: root.armed ? "Tap again to erase and log out" : "Log out"; enabled: !AppState.busy; clicked => { if root.armed { AppState.logout(); } else { root.armed = true; } } }
+}

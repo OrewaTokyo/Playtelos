@@ -1,0 +1,14 @@
+import { Button, AboutSlint } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+import { AppState } from "../state.slint";
+export component UpdateSection inherits VerticalLayout {
+    spacing: 12px; alignment: start;
+    Card { Label { text: "Playtelos " + AppState.version; font-weight: 700; } Label { text: AppState.update-msg; color: Theme.brass; } }
+    Button { text: "Check for new version"; clicked => { AppState.check-update(); } }
+}
+export component CreditsSection inherits VerticalLayout {
+    spacing: 12px; alignment: start;
+    Card { Label { text: "Created by OrewaTokyo"; font-weight: 700; } Label { text: "Built with Rust and Slint. Game data from the Steam Web API."; } Label { text: "Not affiliated with or endorsed by Valve."; color: Theme.muted; font-size: 12px; } }
+    AboutSlint { height: 100px; }
+}

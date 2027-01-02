@@ -1,0 +1,18 @@
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+import { AppState } from "../state.slint";
+export component Row inherits Rectangle {
+    in property <string> title;
+    in property <string> detail;
+    callback clicked();
+    height: 68px;
+    Rectangle {
+        background: Theme.case; border-radius: 10px;
+        VerticalLayout {
+            padding: 12px; alignment: center; spacing: 4px;
+            Label { text: root.title; font-weight: 700; }
+            Label { text: root.detail; color: Theme.muted; font-size: 12px; wrap: no-wrap; overflow: elide; }
+        }
+    }
+    TouchArea { clicked => { root.clicked(); } }
+}

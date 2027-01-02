@@ -1,0 +1,16 @@
+import { LineEdit, ListView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+import { AppState } from "../state.slint";
+import { Row } from "row.slint";
+export component SettingsHome inherits VerticalLayout {
+    spacing: 10px;
+    LineEdit { placeholder-text: "Search settings"; edited(t) => { AppState.search(t); } }
+    ListView {
+        for e in AppState.entries: VerticalLayout {
+            padding-bottom: 8px; spacing: 6px;
+            if e.group != "": Label { text: e.group; color: Theme.brass; font-size: 12px; font-weight: 700; }
+            Row { title: e.title; detail: e.detail; clicked => { AppState.section = e.id; } }
+        }
+    }
+}

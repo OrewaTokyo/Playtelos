@@ -6,7 +6,9 @@ import { TrackingPage } from "pages/tracking.slint";
 import { SettingsPage } from "pages/settings.slint";
 import { Theme } from "theme.slint";
 import { Game, Ach, Exhibit, Day } from "models.slint";
-export { Game, Ach, Exhibit, Day }
+import { AppState, Entry } from "state.slint";
+import { OnboardingPage } from "pages/onboarding.slint";
+export { Game, Ach, Exhibit, Day, Entry, AppState }
 
 export component App inherits Window {
     title: "Playtelos";
@@ -18,21 +20,24 @@ export component App inherits Window {
     in property <[Ach]> achs;
     in property <[Exhibit]> exhibits;
     in property <[Day]> days;
-    in property <string> status;
     in property <string> summary;
     in property <string> progress;
-    in property <bool> busy;
     in-out property <string> selected;
     in-out property <int> selected-id;
-    in-out property <string> steam-id;
-    in-out property <string> api-key;
-    callback sync(string, string);
     callback open(int, string);
     callback search(string);
     property <int> tab: 0;
     property <[string]> tabs: ["Library", "Museum", "Tracking", "Settings"];
 
-    VerticalLayout {
+    property <bool> secure: AppState.block-shots || !AppState.connected || (root.tab == 3 && AppState.section == "credentials");
+    changed secure => { AppState.secure-changed(root.secure); }
+
+    if !AppState.connected: VerticalLayout {
+        padding-top: root.safe-area-insets.top;
+        padding-bottom: max(root.safe-area-insets.bottom, root.virtual-keyboard-size.height);
+        OnboardingPage { }
+    }
+    if AppState.connected: VerticalLayout {
         padding-top: root.safe-area-insets.top;
         padding-bottom: max(root.safe-area-insets.bottom, root.virtual-keyboard-size.height);
         HorizontalLayout {
@@ -47,7 +52,6 @@ export component App inherits Window {
                 games: root.games;
                 open(id, name) => { root.open(id, name); }
                 search(t) => { root.search(t); }
-                setup => { root.tab = 3; }
             }
             if root.tab == 0 && root.selected != "": AchievementsPage {
                 achs: root.achs; name: root.selected; progress: root.progress;
@@ -55,11 +59,7 @@ export component App inherits Window {
             }
             if root.tab == 1: MuseumPage { exhibits: root.exhibits; }
             if root.tab == 2: TrackingPage { days: root.days; summary: root.summary; }
-            if root.tab == 3: SettingsPage {
-                steam-id <=> root.steam-id; api-key <=> root.api-key;
-                status: root.status; busy: root.busy;
-                sync => { root.sync(root.steam-id, root.api-key); }
-            }
+            if root.tab == 3: SettingsPage { }
         }
         Rectangle {
             height: 62px;

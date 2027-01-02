@@ -1,0 +1,11 @@
+import { Switch } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+import { AppState } from "../state.slint";
+export component PrivacySection inherits VerticalLayout {
+    spacing: 12px; alignment: start;
+    Card {
+        Switch { text: "Block screenshots (Android)"; checked: AppState.block-shots; toggled => { AppState.block-changed(self.checked); } }
+        Label { text: "Sign-in screens are always blocked."; color: Theme.muted; font-size: 12px; }
+    }
+}

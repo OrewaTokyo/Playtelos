@@ -1,36 +1,19 @@
-import { Button, LineEdit, ScrollView, AboutSlint } from "std-widgets.slint";
+import { Button } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { Label, Card } from "../components/card.slint";
+import { AppState } from "../state.slint";
+import { SettingsHome } from "../settings/home.slint";
+import { AccountSection } from "../settings/account.slint";
+import { PrivacySection } from "../settings/privacy.slint";
+import { UpdateSection, CreditsSection } from "../settings/about.slint";
+import { KeyForm } from "../components/keyform.slint";
 export component SettingsPage inherits VerticalLayout {
-    in-out property <string> steam-id;
-    in-out property <string> api-key;
-    in property <string> status;
-    in property <bool> busy;
-    callback sync();
-    ScrollView {
-        VerticalLayout {
-            padding: 14px; spacing: 12px; alignment: start;
-            Card {
-                Label { text: "1. Steam ID (17 digits)"; font-weight: 700; }
-                Label { text: "Steam app: Account details, shown under your account name."; color: Theme.muted; font-size: 12px; }
-                HorizontalLayout {
-                    spacing: 8px;
-                    id-box := LineEdit { text <=> root.steam-id; placeholder-text: "7656119..."; }
-                    Button { text: "Paste"; clicked => { id-box.select-all(); id-box.paste(); } }
-                }
-            }
-            Card {
-                Label { text: "2. Web API key"; font-weight: 700; }
-                Label { text: "Get it in your browser at steamcommunity.com/dev/apikey"; color: Theme.muted; font-size: 12px; }
-                HorizontalLayout {
-                    spacing: 8px;
-                    key-box := LineEdit { text <=> root.api-key; input-type: password; placeholder-text: "32 characters"; }
-                    Button { text: "Paste"; clicked => { key-box.select-all(); key-box.paste(); } }
-                }
-            }
-            Button { text: root.busy ? "Syncing..." : "Sync library"; primary: true; enabled: !root.busy; clicked => { root.sync(); } }
-            Label { text: root.status; color: Theme.brass; }
-            AboutSlint { height: 90px; }
-        }
-    }
+    padding: 12px; spacing: 10px;
+    if AppState.section != "": Button { text: "Back"; clicked => { AppState.section = AppState.section == "credentials" ? "account" : ""; } }
+    if AppState.section == "": SettingsHome { }
+    if AppState.section == "account": AccountSection { }
+    if AppState.section == "credentials": VerticalLayout { alignment: start; KeyForm { } }
+    if AppState.section == "privacy": PrivacySection { }
+    if AppState.section == "updates": UpdateSection { }
+    if AppState.section == "credits": CreditsSection { }
 }

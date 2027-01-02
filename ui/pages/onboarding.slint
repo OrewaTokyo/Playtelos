@@ -1,0 +1,13 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+import { AppState } from "../state.slint";
+import { KeyForm } from "../components/keyform.slint";
+export component OnboardingPage inherits ScrollView {
+    VerticalLayout {
+        padding: 20px; spacing: 14px; alignment: start;
+        Image { source: @image-url("../../assets/logo.png"); height: 180px; image-fit: contain; }
+        Label { text: "Connect your Steam library"; font-size: 20px; horizontal-alignment: center; }
+        KeyForm { }
+    }
+}

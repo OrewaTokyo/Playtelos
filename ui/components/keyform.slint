@@ -1,0 +1,21 @@
+import { Button, LineEdit } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Label, Card } from "../components/card.slint";
+import { AppState } from "../state.slint";
+export component KeyForm inherits VerticalLayout {
+    spacing: 10px;
+    Label { text: "Steam ID (17 digits)"; }
+    HorizontalLayout {
+        spacing: 8px;
+        a := LineEdit { placeholder-text: "7656119..."; }
+        Button { text: "Paste"; clicked => { a.select-all(); a.paste(); } }
+    }
+    Label { text: "Web API key, from steamcommunity.com/dev/apikey"; }
+    HorizontalLayout {
+        spacing: 8px;
+        b := LineEdit { input-type: password; placeholder-text: "32 characters"; }
+        Button { text: "Paste"; clicked => { b.select-all(); b.paste(); } }
+    }
+    Button { text: AppState.busy ? "Connecting..." : "Save and sync"; primary: true; enabled: !AppState.busy; clicked => { AppState.sync(a.text, b.text); } }
+    Label { text: AppState.status; color: Theme.brass; }
+}

@@ -1,4 +1,4 @@
-import { LineEdit, ListView, Button } from "std-widgets.slint";
+import { LineEdit, ListView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { Label, Card } from "../components/card.slint";
 import { Game } from "../models.slint";
@@ -6,15 +6,8 @@ export component LibraryPage inherits VerticalLayout {
     in property <[Game]> games;
     callback open(int, string);
     callback search(string);
-    callback setup();
     padding: 10px; spacing: 8px;
     q := LineEdit { placeholder-text: "Search your games"; edited(t) => { root.search(t); } }
-    if root.games.length == 0 && q.text == "": VerticalLayout {
-        alignment: center; spacing: 14px; padding: 20px;
-        Label { text: "Connect your Steam library"; font-size: 20px; horizontal-alignment: center; }
-        Label { text: "Add your Steam ID and API key, then sync."; color: Theme.muted; horizontal-alignment: center; }
-        Button { text: "Add my API key"; primary: true; clicked => { root.setup(); } }
-    }
     ListView {
         for g in root.games: Rectangle {
             height: 72px;

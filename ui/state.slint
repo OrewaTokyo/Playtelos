@@ -1,0 +1,18 @@
+export struct Entry { group: string, title: string, detail: string, id: string }
+export global AppState {
+    in-out property <bool> connected;
+    in-out property <bool> busy;
+    in-out property <bool> block-shots;
+    in-out property <string> status;
+    in-out property <string> section;
+    in-out property <string> saved-id;
+    in-out property <string> version;
+    in-out property <string> update-msg;
+    in-out property <[Entry]> entries;
+    callback sync(string, string);
+    callback logout();
+    callback block-changed(bool);
+    callback secure-changed(bool);
+    callback search(string);
+    callback check-update();
+}

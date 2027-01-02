@@ -9,6 +9,7 @@ impl Storage {
         let _ = fs::create_dir_all(&dir);
         Self { file: dir.join("data.json") }
     }
+    pub fn delete(&self) { let _ = fs::remove_file(&self.file); }
     pub fn load(&self) -> Store {
         fs::read(&self.file).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
     }
