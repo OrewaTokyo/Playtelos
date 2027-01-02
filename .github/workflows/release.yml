@@ -1,0 +1,27 @@
+name: Release
+on: workflow_dispatch
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+      - name: Publish the latest successful build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r id sha < <(gh run list --workflow build.yml --branch main --status success --limit 1 --json databaseId,headSha -q '.[] | "\(.databaseId) \(.headSha)"')
+          [ -n "$id" ] || { echo "::error::No successful build found."; exit 1; }
+          ver=$(git show "$sha:Cargo.toml" | grep -m1 '^version' | cut -d'"' -f2)
+          gh release view "v$ver" >/dev/null 2>&1 && { echo "::error::v$ver already exists. Raise the version in Cargo.toml."; exit 1; }
+          gh run download "$id" -n Playtelos-Android -n Playtelos-Windows -D dl
+          mkdir out
+          find dl -name Playtelos.apk -exec cp {} out/ \;
+          find dl -name playtelos.exe -exec cp {} out/ \;
+          (cd out && sha256sum Playtelos.apk playtelos.exe > SHA256SUMS)
+          gh release create "v$ver" out/* --target "$sha" --title "Playtelos v$ver" --generate-notes
