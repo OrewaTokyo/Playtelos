@@ -8,6 +8,7 @@ export component SettingsPage inherits VerticalLayout {
     in property <bool> busy;
     callback sync();
     padding: 14px; spacing: 10px; alignment: start;
+    Image { source: @image-url("../../assets/logo.png"); height: 140px; image-fit: contain; }
     Label { text: "Steam ID (17 digits)"; }
     LineEdit { text <=> root.steam-id; }
     Label { text: "Steam Web API key (saved on this device)"; }

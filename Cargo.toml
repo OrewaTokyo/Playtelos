@@ -19,6 +19,7 @@ slint = { version = "1", features = ["backend-android-activity-06"] }
 
 [build-dependencies]
 slint-build = "1"
+winresource = "0.1"
 
 [profile.dev]
 opt-level = 2
@@ -31,6 +32,7 @@ strip = true
 [package.metadata.android]
 package = "com.orewatokyo.playtelos"
 apk_name = "playtelos"
+resources = "res"
 build_targets = ["aarch64-linux-android"]
 
 [package.metadata.android.sdk]
@@ -42,3 +44,4 @@ name = "android.permission.INTERNET"
 
 [package.metadata.android.application]
 label = "Playtelos"
+icon = "@mipmap/ic_launcher"
