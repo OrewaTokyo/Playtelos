@@ -1,0 +1,34 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { AppState } from "../state.slint";
+import { Label } from "../components/card.slint";
+export component SocialPage inherits VerticalLayout {
+    padding: 12px; spacing: 10px;
+    init => { AppState.load-social(AppState.social-kind); }
+    HorizontalLayout {
+        spacing: 8px;
+        for name[i] in ["Friends", "Wishlist", "News"]: Rectangle {
+            height: 38px; border-radius: 19px; background: AppState.social-kind == i ? Theme.brass : Theme.case;
+            Label { text: name; color: AppState.social-kind == i ? Theme.ink : Theme.muted; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            TouchArea { clicked => { AppState.load-social(i); } }
+        }
+    }
+    if AppState.social-note != "": Label { text: AppState.social-note; color: Theme.muted; horizontal-alignment: center; }
+    ListView {
+        for item in AppState.social: VerticalLayout {
+            padding-bottom: 8px;
+            Rectangle {
+                border-radius: 16px; background: Theme.case; border-width: 1px; border-color: item.hot ? Theme.gold : Theme.line;
+                HorizontalLayout {
+                    padding: 14px; spacing: 10px;
+                    VerticalLayout {
+                        horizontal-stretch: 1; spacing: 4px;
+                        Label { text: item.title; font-weight: 700; }
+                        Label { text: item.detail; color: Theme.muted; font-size: 12px; }
+                    }
+                    Label { text: item.tag; color: item.hot ? Theme.gold : Theme.brass; font-size: 11px; font-weight: 700; vertical-alignment: center; wrap: no-wrap; }
+                }
+            }
+        }
+    }
+}

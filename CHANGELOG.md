@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 - 2027-01-02
+### Added
+- Social tab with friends, wishlist prices and news for your games
+
+## 0.6.0 - 2027-01-02
+### Security
+- Saved data is encrypted and tamper-checked (Android Keystore, Windows DPAPI)
+- Connections limited to Steam hosts, with redirects off
+
 ## 0.5.0 - 2027-01-02
 ### Added
 - Next star suggestion, constellation view, cover-based colours and share cards

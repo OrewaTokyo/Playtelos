@@ -50,14 +50,13 @@ For a local desktop build, install Rust and run `cargo run --release`.
 
 ## Roadmap
 
-- Encrypted API key storage
 - PC performance telemetry and a phone second screen
 - Friends, wishlist and news
 - 3D museum and in-game telemetry
 
 ## Privacy, terms and security
 
-See [PRIVACY.md](PRIVACY.md), [TERMS.md](TERMS.md) and [SECURITY.md](SECURITY.md). The API key is currently stored without encryption.
+See [PRIVACY.md](PRIVACY.md), [TERMS.md](TERMS.md) and [SECURITY.md](SECURITY.md). Saved data is encrypted with your operating system's key store.
 
 ## Disclaimer
 

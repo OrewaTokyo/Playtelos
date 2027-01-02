@@ -6,10 +6,11 @@ import { TrackingPage } from "pages/tracking.slint";
 import { SettingsPage } from "pages/settings.slint";
 import { Theme } from "theme.slint";
 import { Game, Ach, Exhibit, Day } from "models.slint";
-import { AppState, Entry } from "state.slint";
+import { AppState, Entry, Item } from "state.slint";
+import { SocialPage } from "pages/social.slint";
 import { ShareCard } from "components/share.slint";
 import { OnboardingPage } from "pages/onboarding.slint";
-export { Game, Ach, Exhibit, Day, Entry, AppState }
+export { Game, Ach, Exhibit, Day, Entry, Item, AppState }
 
 export component App inherits Window {
     title: "Playtelos";
@@ -30,9 +31,9 @@ export component App inherits Window {
     property <int> tab: 0;
     property <Exhibit> card;
     property <bool> sharing;
-    property <[string]> tabs: ["Library", "Museum", "Tracking", "Settings"];
+    property <[string]> tabs: ["Library", "Museum", "Tracking", "Social", "Settings"];
 
-    property <bool> secure: AppState.block-shots || !AppState.connected || (root.tab == 3 && AppState.section == "credentials");
+    property <bool> secure: AppState.block-shots || !AppState.connected || (root.tab == 4 && AppState.section == "credentials");
     changed secure => { AppState.secure-changed(root.secure); }
 
     if !AppState.connected: VerticalLayout {
@@ -62,7 +63,8 @@ export component App inherits Window {
             }
             if root.tab == 1: MuseumPage { exhibits: root.exhibits; open(id, name) => { root.tab = 0; root.open(id, name); } share(e) => { root.card = e; root.sharing = true; } }
             if root.tab == 2: TrackingPage { days: root.days; }
-            if root.tab == 3: SettingsPage { }
+            if root.tab == 3: SocialPage { }
+            if root.tab == 4: SettingsPage { }
         }
         Rectangle {
             height: 78px;
@@ -79,7 +81,7 @@ export component App inherits Window {
                                 alignment: center;
                                 Glyph {
                                     tint: root.tab == i ? Theme.brass : Theme.muted;
-                                    commands: i == 0 ? "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z" : i == 1 ? "M3 9 L12 3 L21 9 Z M6 11 v7 M12 11 v7 M18 11 v7 M3 21 h18" : i == 2 ? "M4 20 V12 M10 20 V5 M16 20 V9 M3 20 H21" : "M4 7 H20 M4 17 H20 M9 4 V10 M15 14 V20";
+                                    commands: i == 0 ? "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z" : i == 1 ? "M3 9 L12 3 L21 9 Z M6 11 v7 M12 11 v7 M18 11 v7 M3 21 h18" : i == 2 ? "M4 20 V12 M10 20 V5 M16 20 V9 M3 20 H21" : i == 3 ? "M9 4 a3.5 3.5 0 1 0 0.1 0 Z M2 20 C2 13 16 13 16 20 M17 7 a2.5 2.5 0 1 0 0.1 0 Z M18 14 C21 14 22 17 22 20" : "M4 7 H20 M4 17 H20 M9 4 V10 M15 14 V20";
                                 }
                             }
                             Label { text: name; font-size: 11px; color: root.tab == i ? Theme.text : Theme.muted; horizontal-alignment: center; }

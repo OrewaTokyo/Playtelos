@@ -3,9 +3,9 @@
 Plans may change. Nothing here has a release date.
 
 ## Next: security
-- [ ] Encrypt the API key (Android Keystore, Windows DPAPI)
-- [ ] Detect edited data files
-- [ ] Commit `Cargo.lock` for repeatable builds
+- [x] Encrypt the API key (Android Keystore, Windows DPAPI)
+- [x] Detect edited data files
+- [x] Commit `Cargo.lock` for repeatable builds
 
 ## PC telemetry
 - [ ] Session log
@@ -14,7 +14,7 @@ Plans may change. Nothing here has a release date.
 
 ## Social and extras
 - [ ] Phone and PC sync
-- [ ] Friends, wishlist and news
+- [x] Friends, wishlist and news
 - [ ] Recaps and home screen widgets
 - [ ] Direct share button for museum cards
 - [ ] Screenshot blocking on Windows

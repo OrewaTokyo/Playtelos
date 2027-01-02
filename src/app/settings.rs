@@ -69,6 +69,8 @@ pub fn wire(ui: &App, store: Shared, storage: Storage) {
         state.set_status("".into());
         state.set_block_shots(false);
         state.set_connected(false);
+        state.set_social(ModelRc::default());
+        state.set_social_kind(0);
         state.set_next_title("".into());
     });
 

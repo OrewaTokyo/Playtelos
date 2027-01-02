@@ -1,5 +1,10 @@
 export struct Entry { group: string, title: string, detail: string, id: string }
+export struct Item { title: string, detail: string, tag: string, hot: bool }
 export global AppState {
+    in-out property <int> social-kind;
+    in-out property <[Item]> social;
+    in-out property <string> social-note;
+    callback load-social(int);
     in-out property <bool> connected;
     in-out property <bool> busy;
     in-out property <bool> block-shots;
