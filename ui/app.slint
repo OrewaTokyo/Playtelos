@@ -1,4 +1,4 @@
-import { Label } from "components/card.slint";
+import { Label, Glyph } from "components/card.slint";
 import { LibraryPage } from "pages/library.slint";
 import { AchievementsPage } from "pages/achievements.slint";
 import { MuseumPage } from "pages/museum.slint";
@@ -58,17 +58,31 @@ export component App inherits Window {
                 back => { root.selected = ""; root.selected-id = 0; root.search(""); }
             }
             if root.tab == 1: MuseumPage { exhibits: root.exhibits; }
-            if root.tab == 2: TrackingPage { days: root.days; summary: root.summary; }
+            if root.tab == 2: TrackingPage { days: root.days; }
             if root.tab == 3: SettingsPage { }
         }
         Rectangle {
-            height: 62px;
-            background: Theme.case;
-            HorizontalLayout {
-                for name[i] in root.tabs: Rectangle {
-                    Rectangle { y: 0; height: 3px; width: parent.width * 50%; background: root.tab == i ? Theme.brass : transparent; }
-                    Label { text: name; font-size: 13px; color: root.tab == i ? Theme.brass : Theme.muted; horizontal-alignment: center; vertical-alignment: center; }
-                    TouchArea { clicked => { root.tab = i; } }
+            height: 78px;
+            Rectangle {
+                x: 10px; y: 4px; width: parent.width - 20px; height: 66px; border-radius: 26px;
+                background: Theme.case; border-width: 1px; border-color: Theme.line;
+                HorizontalLayout {
+                    padding: 6px;
+                    for name[i] in root.tabs: Rectangle {
+                        border-radius: 20px; background: root.tab == i ? Theme.brass.with-alpha(14%) : transparent;
+                        VerticalLayout {
+                            alignment: center; spacing: 4px;
+                            HorizontalLayout {
+                                alignment: center;
+                                Glyph {
+                                    tint: root.tab == i ? Theme.brass : Theme.muted;
+                                    commands: i == 0 ? "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z" : i == 1 ? "M3 9 L12 3 L21 9 Z M6 11 v7 M12 11 v7 M18 11 v7 M3 21 h18" : i == 2 ? "M4 20 V12 M10 20 V5 M16 20 V9 M3 20 H21" : "M4 7 H20 M4 17 H20 M9 4 V10 M15 14 V20";
+                                }
+                            }
+                            Label { text: name; font-size: 11px; color: root.tab == i ? Theme.text : Theme.muted; horizontal-alignment: center; }
+                        }
+                        TouchArea { clicked => { root.tab = i; } }
+                    }
                 }
             }
         }

@@ -9,6 +9,10 @@ export global AppState {
     in-out property <string> version;
     in-out property <string> update-msg;
     in-out property <[Entry]> entries;
+    in-out property <string> total-hours;
+    in-out property <int> game-count;
+    in-out property <int> unplayed;
+    in-out property <float> played;
     callback sync(string, string);
     callback logout();
     callback block-changed(bool);

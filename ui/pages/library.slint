@@ -1,22 +1,50 @@
 import { LineEdit, ListView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
-import { Label, Card } from "../components/card.slint";
+import { AppState } from "../state.slint";
+import { Label, Card, Glyph, Action, Orbit } from "../components/card.slint";
 import { Game } from "../models.slint";
 export component LibraryPage inherits VerticalLayout {
     in property <[Game]> games;
     callback open(int, string);
     callback search(string);
-    padding: 10px; spacing: 8px;
-    q := LineEdit { placeholder-text: "Search your games"; edited(t) => { root.search(t); } }
+    padding: 12px; spacing: 10px;
+    Rectangle {
+        height: 120px; border-radius: 22px; background: Theme.glow; border-width: 1px; border-color: Theme.line;
+        HorizontalLayout {
+            padding: 16px; spacing: 16px;
+            Orbit { value: AppState.played; }
+            VerticalLayout {
+                alignment: center; spacing: 4px;
+                Label { text: AppState.total-hours; font-size: 28px; font-weight: 800; }
+                Label { text: "in orbit across " + AppState.game-count + " games"; color: Theme.muted; font-size: 12px; }
+                Label { text: AppState.unplayed + " still waiting to launch"; color: Theme.gold; font-size: 12px; }
+            }
+        }
+    }
+    LineEdit { placeholder-text: "Search your games"; edited(t) => { root.search(t); } }
     ListView {
         for g in root.games: Rectangle {
-            height: 72px;
-            Card {
-                height: parent.height - 6px;
-                Label { text: g.name; wrap: no-wrap; overflow: elide; }
-                Label { text: g.hours + "   " + g.recent; color: Theme.muted; }
+            height: 92px;
+            Rectangle {
+                height: 84px; border-radius: 16px; background: touch.pressed ? Theme.line : Theme.case;
+                HorizontalLayout {
+                    padding: 10px; spacing: 12px;
+                    Rectangle {
+                        width: 112px; border-radius: 10px; clip: true; background: Theme.glow;
+                        Image { width: 100%; height: 100%; source: g.art; image-fit: cover; }
+                    }
+                    VerticalLayout {
+                        alignment: center; spacing: 5px;
+                        Label { text: g.name; font-weight: 700; wrap: no-wrap; overflow: elide; }
+                        Label { text: g.share > 0 ? g.hours + "   " + g.recent : "Not launched yet"; color: Theme.muted; font-size: 12px; wrap: no-wrap; overflow: elide; }
+                        Rectangle {
+                            height: 4px; border-radius: 2px; background: Theme.line;
+                            Rectangle { x: 0; width: parent.width * g.share; border-radius: 2px; background: @linear-gradient(90deg, #1f6bff 0%, #16cfff 100%); }
+                        }
+                    }
+                }
             }
-            TouchArea { clicked => { root.open(g.id, g.name); } }
+            touch := TouchArea { clicked => { root.open(g.id, g.name); } }
         }
     }
 }

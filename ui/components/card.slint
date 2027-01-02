@@ -1,7 +1,38 @@
 import { Theme } from "../theme.slint";
 export component Label inherits Text { color: Theme.text; wrap: word-wrap; }
 export component Card inherits Rectangle {
-    background: Theme.case;
-    border-radius: 6px;
-    VerticalLayout { padding: 12px; spacing: 4px; @children }
+    background: Theme.case; border-radius: 18px; border-width: 1px; border-color: Theme.line;
+    VerticalLayout { padding: 16px; spacing: 6px; @children }
+}
+export component Glyph inherits Path {
+    in property <color> tint: Theme.brass;
+    width: 22px; height: 22px; viewbox-width: 24; viewbox-height: 24;
+    stroke: root.tint; stroke-width: 2px; fill: transparent;
+}
+export component Action inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: Theme.brass;
+    in property <bool> solid;
+    in property <bool> enabled: true;
+    callback clicked();
+    height: 48px; border-radius: 24px; border-width: 1px; border-color: root.tint;
+    background: root.solid ? root.tint : touch.pressed ? root.tint.with-alpha(25%) : transparent;
+    opacity: root.enabled ? 1 : 0.45;
+    Label { text: root.text; color: root.solid ? Theme.ink : root.tint; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+    touch := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+}
+// The Playtelos signature: an orbit that fills toward the goal, led by a gold star.
+export component Orbit inherits Rectangle {
+    in property <float> value;
+    property <angle> a: max(0.01, min(root.value, 0.999)) * 360deg;
+    width: 88px; height: 88px;
+    Rectangle { x: 7px; y: 7px; width: 74px; height: 74px; border-radius: 37px; border-width: 5px; border-color: Theme.line; }
+    Path {
+        width: 100%; height: 100%; viewbox-width: 88; viewbox-height: 88;
+        stroke: Theme.brass; stroke-width: 5px; fill: transparent;
+        MoveTo { x: 44; y: 9.5; }
+        ArcTo { radius-x: 34.5; radius-y: 34.5; x: 44 + 34.5 * sin(root.a); y: 44 - 34.5 * cos(root.a); large-arc: root.a > 180deg; sweep: true; }
+    }
+    Rectangle { width: 11px; height: 11px; border-radius: 6px; background: Theme.gold; x: 44px + 34.5px * sin(root.a) - 5.5px; y: 44px - 34.5px * cos(root.a) - 5.5px; }
+    Label { text: round(root.value * 100) + "%"; font-size: 18px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
 }

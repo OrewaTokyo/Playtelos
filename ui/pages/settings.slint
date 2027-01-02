@@ -1,6 +1,5 @@
-import { Button } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
-import { Label, Card } from "../components/card.slint";
+import { Label, Glyph } from "../components/card.slint";
 import { AppState } from "../state.slint";
 import { SettingsHome } from "../settings/home.slint";
 import { AccountSection } from "../settings/account.slint";
@@ -9,7 +8,18 @@ import { UpdateSection, CreditsSection } from "../settings/about.slint";
 import { KeyForm } from "../components/keyform.slint";
 export component SettingsPage inherits VerticalLayout {
     padding: 12px; spacing: 10px;
-    if AppState.section != "": Button { text: "Back"; clicked => { AppState.section = AppState.section == "credentials" ? "account" : ""; } }
+    if AppState.section != "": HorizontalLayout {
+        alignment: start;
+        Rectangle {
+            width: 104px; height: 40px; border-radius: 20px; background: Theme.case; border-width: 1px; border-color: Theme.line;
+            HorizontalLayout {
+                alignment: center; spacing: 6px;
+                VerticalLayout { alignment: center; Glyph { width: 16px; height: 16px; commands: "M15 5 L8 12 L15 19"; } }
+                Label { text: "Back"; vertical-alignment: center; }
+            }
+            TouchArea { clicked => { AppState.section = AppState.section == "credentials" ? "account" : ""; } }
+        }
+    }
     if AppState.section == "": SettingsHome { }
     if AppState.section == "account": AccountSection { }
     if AppState.section == "credentials": VerticalLayout { alignment: start; KeyForm { } }

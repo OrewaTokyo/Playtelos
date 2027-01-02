@@ -1,18 +1,32 @@
 import { ListView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
-import { Label, Card } from "../components/card.slint";
+import { AppState } from "../state.slint";
+import { Label, Card, Glyph, Action, Orbit } from "../components/card.slint";
 import { Day } from "../models.slint";
+component Tile inherits Card {
+    in property <string> value;
+    in property <string> name;
+    Label { text: root.value; font-size: 20px; font-weight: 800; horizontal-alignment: center; }
+    Label { text: root.name; color: Theme.muted; font-size: 11px; horizontal-alignment: center; }
+}
 export component TrackingPage inherits VerticalLayout {
     in property <[Day]> days;
-    in property <string> summary;
-    padding: 10px; spacing: 8px;
-    Label { text: root.summary; }
-    Label { text: "Playtime found at each sync, by sync date"; color: Theme.muted; }
+    padding: 12px; spacing: 10px;
+    HorizontalLayout {
+        spacing: 8px;
+        Tile { value: AppState.total-hours; name: "Playtime"; }
+        Tile { value: AppState.game-count; name: "Games"; }
+        Tile { value: AppState.unplayed; name: "Unplayed"; }
+    }
+    Label { text: "FLIGHT LOG"; color: Theme.brass; font-size: 12px; font-weight: 700; }
     ListView {
         for d in root.days: Rectangle {
-            height: 46px;
-            Label { x: 0; y: 0; text: d.label + "   " + d.text; }
-            Rectangle { x: 0; y: 26px; height: 8px; width: parent.width * d.share; background: Theme.brass; }
+            height: 58px;
+            Rectangle { x: 5px; width: 2px; background: Theme.line; }
+            Rectangle { x: 0; y: 5px; width: 12px; height: 12px; border-radius: 6px; background: d.share > 0 ? Theme.gold : Theme.line; }
+            Label { x: 24px; y: 2px; text: d.label; font-weight: 700; }
+            Label { x: parent.width - self.preferred-width; y: 2px; text: d.share > 0 ? "+" + d.text : "No new playtime"; color: Theme.muted; }
+            Rectangle { x: 24px; y: 30px; height: 8px; border-radius: 4px; width: max(8px, (parent.width - 24px) * d.share); background: d.share > 0 ? Theme.brass : Theme.line; }
         }
     }
 }
