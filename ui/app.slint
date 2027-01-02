@@ -1,4 +1,4 @@
-import { TabWidget } from "std-widgets.slint";
+import { Label } from "components/card.slint";
 import { LibraryPage } from "pages/library.slint";
 import { AchievementsPage } from "pages/achievements.slint";
 import { MuseumPage } from "pages/museum.slint";
@@ -29,30 +29,47 @@ export component App inherits Window {
     callback sync(string, string);
     callback open(int, string);
     callback search(string);
+    property <int> tab: 0;
+    property <[string]> tabs: ["Library", "Museum", "Tracking", "Settings"];
 
-    TabWidget {
-        Tab {
-            title: "Library";
-            Rectangle {
-                if root.selected == "": LibraryPage {
-                    games: root.games;
-                    open(id, name) => { root.open(id, name); }
-                    search(t) => { root.search(t); }
-                }
-                if root.selected != "": AchievementsPage {
-                    achs: root.achs; name: root.selected; progress: root.progress;
-                    back => { root.selected = ""; root.selected-id = 0; root.search(""); }
-                }
-            }
+    VerticalLayout {
+        padding-top: root.safe-area-insets.top;
+        padding-bottom: max(root.safe-area-insets.bottom, root.virtual-keyboard-size.height);
+        HorizontalLayout {
+            height: 56px; padding: 12px; spacing: 10px;
+            Image { source: @image-url("../assets/icon.png"); width: 32px; }
+            Label { text: root.tabs[root.tab]; font-size: 22px; font-weight: 700; vertical-alignment: center; }
         }
-        Tab { title: "Museum"; MuseumPage { exhibits: root.exhibits; } }
-        Tab { title: "Tracking"; TrackingPage { days: root.days; summary: root.summary; } }
-        Tab {
-            title: "Settings";
-            SettingsPage {
+        Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+            if root.tab == 0 && root.selected == "": LibraryPage {
+                games: root.games;
+                open(id, name) => { root.open(id, name); }
+                search(t) => { root.search(t); }
+                setup => { root.tab = 3; }
+            }
+            if root.tab == 0 && root.selected != "": AchievementsPage {
+                achs: root.achs; name: root.selected; progress: root.progress;
+                back => { root.selected = ""; root.selected-id = 0; root.search(""); }
+            }
+            if root.tab == 1: MuseumPage { exhibits: root.exhibits; }
+            if root.tab == 2: TrackingPage { days: root.days; summary: root.summary; }
+            if root.tab == 3: SettingsPage {
                 steam-id <=> root.steam-id; api-key <=> root.api-key;
                 status: root.status; busy: root.busy;
                 sync => { root.sync(root.steam-id, root.api-key); }
+            }
+        }
+        Rectangle {
+            height: 62px;
+            background: Theme.case;
+            HorizontalLayout {
+                for name[i] in root.tabs: Rectangle {
+                    Rectangle { y: 0; height: 3px; width: parent.width * 50%; background: root.tab == i ? Theme.brass : transparent; }
+                    Label { text: name; font-size: 13px; color: root.tab == i ? Theme.brass : Theme.muted; horizontal-alignment: center; vertical-alignment: center; }
+                    TouchArea { clicked => { root.tab = i; } }
+                }
             }
         }
     }

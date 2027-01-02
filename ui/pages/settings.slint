@@ -1,4 +1,4 @@
-import { Button, LineEdit, AboutSlint } from "std-widgets.slint";
+import { Button, LineEdit, ScrollView, AboutSlint } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { Label, Card } from "../components/card.slint";
 export component SettingsPage inherits VerticalLayout {
@@ -7,13 +7,30 @@ export component SettingsPage inherits VerticalLayout {
     in property <string> status;
     in property <bool> busy;
     callback sync();
-    padding: 14px; spacing: 10px; alignment: start;
-    Image { source: @image-url("../../assets/logo.png"); height: 140px; image-fit: contain; }
-    Label { text: "Steam ID (17 digits)"; }
-    LineEdit { text <=> root.steam-id; }
-    Label { text: "Steam Web API key (saved on this device)"; }
-    LineEdit { text <=> root.api-key; input-type: password; }
-    Button { text: "Sync library"; enabled: !root.busy; clicked => { root.sync(); } }
-    Label { text: root.status; color: Theme.brass; }
-    AboutSlint { height: 90px; }
+    ScrollView {
+        VerticalLayout {
+            padding: 14px; spacing: 12px; alignment: start;
+            Card {
+                Label { text: "1. Steam ID (17 digits)"; font-weight: 700; }
+                Label { text: "Steam app: Account details, shown under your account name."; color: Theme.muted; font-size: 12px; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    id-box := LineEdit { text <=> root.steam-id; placeholder-text: "7656119..."; }
+                    Button { text: "Paste"; clicked => { id-box.select-all(); id-box.paste(); } }
+                }
+            }
+            Card {
+                Label { text: "2. Web API key"; font-weight: 700; }
+                Label { text: "Get it in your browser at steamcommunity.com/dev/apikey"; color: Theme.muted; font-size: 12px; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    key-box := LineEdit { text <=> root.api-key; input-type: password; placeholder-text: "32 characters"; }
+                    Button { text: "Paste"; clicked => { key-box.select-all(); key-box.paste(); } }
+                }
+            }
+            Button { text: root.busy ? "Syncing..." : "Sync library"; primary: true; enabled: !root.busy; clicked => { root.sync(); } }
+            Label { text: root.status; color: Theme.brass; }
+            AboutSlint { height: 90px; }
+        }
+    }
 }
