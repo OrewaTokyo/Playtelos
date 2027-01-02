@@ -14,7 +14,7 @@ pub fn wire(ui: &App, store: Shared, storage: Storage) {
         }
         ui.set_busy(true);
         ui.set_status("Syncing...".into());
-        let (w, s, file) = (w.clone(), s.clone(), storage.clone());
+        let (w, s, storage) = (w.clone(), s.clone(), storage.clone());
         thread::spawn(move || {
             let res = SteamClient::new(&id, &key).owned_games().map(|games| {
                 let mut st = s.lock().unwrap();
